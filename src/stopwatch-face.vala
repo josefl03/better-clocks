@@ -42,7 +42,7 @@ public class Face : Gtk.Box, Clocks.Clock {
 
     public State state { get; private set; default = State.RESET; }
 
-    private GLib.Timer timer;
+    private Utils.Chronometer timer;
     private uint tick_id;
     private int stored_hour;
     private int stored_minute;
@@ -77,7 +77,7 @@ public class Face : Gtk.Box, Clocks.Clock {
     construct {
         laps = new GLib.ListStore (typeof (Lap));
 
-        timer = new GLib.Timer ();
+        timer = new Utils.Chronometer ();
         tick_id = 0;
 
         time_container.set_direction (Gtk.TextDirection.LTR);

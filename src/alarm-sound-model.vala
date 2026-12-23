@@ -54,6 +54,8 @@ private class SoundModel : ListModel, Object {
         // Translators: An alarm sound name
         store.append (new Sound (alarms_dir.get_child ("daydreaming.oga"), _("Daydreaming")));
         // Translators: An alarm sound name
+        store.append (new Sound (build_default_file (), _("Digital Alarm")));
+        // Translators: An alarm sound name
         store.append (new Sound (alarms_dir.get_child ("digitone.oga"), _("Digitone")));
         // Translators: An alarm sound name
         store.append (new Sound (alarms_dir.get_child ("enchanting.oga"), _("Enchanting")));
@@ -90,7 +92,7 @@ private class SoundModel : ListModel, Object {
     }
 
     public static File build_default_file () {
-        return build_alarms_dir_file ().get_child ("toys.oga");
+        return File.new_for_uri ("resource:///org/gnome/clocks/sounds/alarms/digital-alarm.oga");
     }
 
     // Prior to 50 alarms only used the "alarm-clock-elapsed" sound,

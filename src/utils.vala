@@ -482,6 +482,11 @@ public class Bell : Object {
     }
 
     public void ring () {
+        // Already ringing: don't restart the sound
+        if (media_file != null && media_file.loop) {
+            return;
+        }
+
         ring_real (true);
     }
 

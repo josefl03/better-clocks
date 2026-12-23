@@ -1,7 +1,7 @@
 project(
   'gnome-clocks',
   ['vala', 'c'],
-  version: '50.0',
+  version: '50.0-better.1',
   license: 'GPL-2.0-or-later',
   meson_version: '>= 0.60.0',
 )
@@ -73,6 +73,7 @@ subdir('data')
 subdir('help')
 subdir('po')
 subdir('src')
+subdir('tests')
 
 gnome.post_install(
   glib_compile_schemas: true,

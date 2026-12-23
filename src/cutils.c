@@ -25,6 +25,7 @@
 #include <glib/gi18n-lib.h>
 #include <gtk/gtk.h>
 #include <locale.h>
+#include <time.h>
 #include <unicode/unumberformatter.h>
 
 G_DEFINE_AUTOPTR_CLEANUP_FUNC (UNumberFormatter, unumf_close);
@@ -184,3 +185,13 @@ clocks_cutils_get_week_start (void)
   return week_start;
 }
 
+/* Microseconds since boot, including the time spent suspended */
+gint64
+clocks_cutils_get_boottime (void)
+{
+  struct timespec ts;
+
+  clock_gettime (CLOCK_BOOTTIME, &ts);
+
+  return ts.tv_sec * G_TIME_SPAN_SECOND + ts.tv_nsec / 1000;
+}

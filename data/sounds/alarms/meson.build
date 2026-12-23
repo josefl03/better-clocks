@@ -2,6 +2,7 @@ oggenc = find_program('oggenc')
 
 alarms_resources = [
   'beep-beep.flac',
+  'digital-alarm.flac',
 ]
 
 foreach alarm: alarms_resources

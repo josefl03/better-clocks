@@ -47,7 +47,7 @@ public class Item : Object, ContentItem {
     public int seconds { get; construct; }
 
     private double span;
-    private GLib.Timer timer;
+    private Utils.Chronometer timer;
     private uint timeout_id;
     private int stored_hour;
     private int stored_minute;
@@ -58,7 +58,7 @@ public class Item : Object, ContentItem {
     public signal void countdown_updated (int hours, int minutes, int seconds);
 
     construct {
-        timer = new GLib.Timer ();
+        timer = new Utils.Chronometer ();
         update_state ();
     }
 
