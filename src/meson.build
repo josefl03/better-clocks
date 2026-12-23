@@ -40,6 +40,7 @@ clocks_vala_sources = files(
   'sound-chooser.vala',
   'sound-chooser-row.vala',
   'stopwatch-face.vala',
+  'stopwatch-item.vala',
   'stopwatch-lap.vala',
   'stopwatch-laps-row.vala',
   'timer-face.vala',

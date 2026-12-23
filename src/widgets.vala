@@ -49,11 +49,44 @@ public class ContentStore : GLib.Object, GLib.ListModel {
         store.append (item);
     }
 
+    public void prepend (ContentItem item) {
+        store.insert (0, item);
+    }
+
     public void remove (ContentItem item) {
-        uint position = Gtk.INVALID_LIST_POSITION;
-        if (store.find (item, out position)) {
+        var position = index_of (item);
+        if (position >= 0) {
             store.remove (position);
         }
+    }
+
+    public int index_of (ContentItem item) {
+        uint position;
+        return store.find (item, out position) ? (int) position : -1;
+    }
+
+    // Moves the item at `from` so that it ends up at `to`
+    public void move (uint from, uint to) {
+        if (from == to || from >= get_n_items () || to >= get_n_items ()) {
+            return;
+        }
+
+        var start = uint.min (from, to);
+        var length = uint.max (from, to) - start + 1;
+        var items = new Object[length];
+        for (uint i = 0; i < length; i++) {
+            var position = start + i;
+            if (position == to) {
+                position = from;
+            } else if (from < to) {
+                position++;
+            } else {
+                position--;
+            }
+            items[i] = (Object) store.get_item (position);
+        }
+        // A single items_changed: the items never leave the store
+        store.splice (start, length, items);
     }
 
     public delegate void ForeachFunc (ContentItem item);
