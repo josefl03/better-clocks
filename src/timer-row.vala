@@ -77,6 +77,12 @@ public class Row : Gtk.ListBoxRow {
     private unowned Gtk.Stack delete_stack;
 
     [GtkChild]
+    private unowned Gtk.Grid buttons;
+    [GtkChild]
+    private unowned Gtk.Box ringing_box;
+    [GtkChild]
+    private unowned Gtk.Button snooze_button;
+    [GtkChild]
     private unowned Gtk.Button delete_button;
     [GtkChild]
     private unowned Gtk.Entry title;
@@ -89,12 +95,22 @@ public class Row : Gtk.ListBoxRow {
 
         delete_button.clicked.connect (() => deleted ());
 
-        var target = new Adw.CallbackAnimationTarget (animation_target);
-        paused_animation = new Adw.TimedAnimation (this, 0, 2, 2000, target);
+        paused_animation = create_paused_animation (this);
         paused_animation.repeat_count = Adw.DURATION_INFINITE;
         paused_animation.easing = Adw.Easing.LINEAR;
 
+        // Animations don't run on unmapped widgets, rows are rebuilt on reorder
+        map.connect (update_state);
+
         update_state ();
+    }
+
+    // Static so that the closure does not hold a reference to the row: our own
+    // animation keeping the row alive would leak it
+    private static Adw.TimedAnimation create_paused_animation (Row row) {
+        unowned Row weak_row = row;
+        var target = new Adw.CallbackAnimationTarget ((val) => weak_row.animation_target (val));
+        return new Adw.TimedAnimation (row, 0, 2, 2000, target);
     }
 
     public Row (Item item) {
@@ -116,6 +132,16 @@ public class Row : Gtk.ListBoxRow {
     }
 
     [GtkCallback]
+    private void on_stop_button_clicked () {
+        item?.stop ();
+    }
+
+    [GtkCallback]
+    private void on_snooze_button_clicked () {
+        item?.snooze ();
+    }
+
+    [GtkCallback]
     private void on_reset_button_clicked () {
         if (item != null) {
             item.state = Item.State.STOPPED;
@@ -123,7 +149,30 @@ public class Row : Gtk.ListBoxRow {
     }
 
     private void update_state () {
-        if (item == null || item.state == STOPPED) {
+        var ringing = item != null && item.state == RINGING;
+
+        if (ringing) {
+            // Stopping must be deliberate: a focused Pause button must not hand
+            // its focus over to Stop, or Space/Enter would silence the timer
+            var focus = get_root ()?.get_focus ();
+            if (focus != null && focus.is_ancestor (this)) {
+                get_root ().set_focus (null);
+            }
+            add_css_class ("ringing");
+            snooze_button.label = _("+5 min (%i left)").printf (Item.MAX_SNOOZES - item.snooze_count);
+            snooze_button.visible = item.snooze_count < Item.MAX_SNOOZES;
+        } else {
+            remove_css_class ("ringing");
+        }
+        buttons.visible = !ringing;
+        ringing_box.visible = ringing;
+
+        if (ringing) {
+            name_revealer.reveal_child = (timer_name.label != "");
+            name_stack.visible_child_name = "display";
+            countdown_label.remove_css_class ("dimmed");
+            countdown_label.remove_css_class ("accent");
+        } else if (item == null || item.state == STOPPED) {
             delete_stack.visible_child_name = "button";
             name_revealer.reveal_child = true;
             name_stack.visible_child_name = "edit";

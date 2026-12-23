@@ -62,19 +62,8 @@
                         </child>
                         <child>
                           <object class="AdwViewStackPage">
-                            <property name="name">stopwatch</property>
-                            <property name="title" translatable="yes">_Stopwatch</property>
-                            <property name="use-underline">True</property>
-                            <property name="icon-name">stopwatch-symbolic</property>
-                            <property name="child">
-                              <object class="ClocksStopwatchFace" id="stopwatch"/>
-                            </property>
-                          </object>
-                        </child>
-                        <child>
-                          <object class="AdwViewStackPage">
                             <property name="name">timer</property>
-                            <property name="title" translatable="yes">_Timer</property>
+                            <property name="title" translatable="yes">_Timers</property>
                             <property name="use-underline">True</property>
                             <property name="icon-name">timer-symbolic</property>
                             <property name="child">

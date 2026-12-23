@@ -55,13 +55,7 @@
         <child>
           <object class="AdwShortcutsItem">
             <property name="accelerator">&lt;alt&gt;3</property>
-            <property name="title" translatable="yes" context="shortcut window">Go to the Stopwatch Section</property>
-          </object>
-        </child>
-        <child>
-          <object class="AdwShortcutsItem">
-            <property name="accelerator">&lt;alt&gt;4</property>
-            <property name="title" translatable="yes" context="shortcut window">Go to the Timer Section</property>
+            <property name="title" translatable="yes" context="shortcut window">Go to the Timers Section</property>
           </object>
         </child>
       </object>
@@ -90,28 +84,29 @@
     </child>
     <child>
       <object class="AdwShortcutsSection">
-        <property name="title" translatable="yes" context="shortcut window">Stopwatch</property>
+        <property name="title" translatable="yes" context="shortcut window">Timers</property>
+        <child>
+          <object class="AdwShortcutsItem">
+            <property name="action-name">win.new</property>
+            <property name="title" translatable="yes" context="shortcut window">New Timer</property>
+          </object>
+        </child>
         <child>
           <object class="AdwShortcutsItem">
             <property name="accelerator">Escape</property>
             <property name="title" translatable="yes" context="shortcut window">Pause All</property>
           </object>
         </child>
-      </object>
-    </child>
-    <child>
-      <object class="AdwShortcutsSection">
-        <property name="title" translatable="yes" context="shortcut window">Timer</property>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="accelerator">Escape</property>
-            <property name="title" translatable="yes" context="shortcut window">Reset</property>
+            <property name="accelerator">&lt;alt&gt;Up</property>
+            <property name="title" translatable="yes" context="shortcut window">Move Item Up</property>
           </object>
         </child>
         <child>
           <object class="AdwShortcutsItem">
-            <property name="action-name">win.new</property>
-            <property name="title" translatable="yes" context="shortcut window">New Timer</property>
+            <property name="accelerator">&lt;alt&gt;Down</property>
+            <property name="title" translatable="yes" context="shortcut window">Move Item Down</property>
           </object>
         </child>
       </object>

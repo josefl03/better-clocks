@@ -3,6 +3,38 @@
   <template class="ClocksTimerRow" parent="GtkListBoxRow">
     <property name="activatable">False</property>
     <child>
+      <object class="GtkOverlay">
+        <child type="overlay">
+          <object class="GtkBox">
+            <property name="halign">start</property>
+            <property name="valign">start</property>
+            <property name="margin_start">9</property>
+            <property name="margin_top">9</property>
+            <property name="spacing">6</property>
+            <style>
+              <class name="dimmed"/>
+            </style>
+            <child>
+              <object class="GtkImage">
+                <property name="icon_name">list-drag-handle-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Drag to reorder</property>
+                <accessibility>
+                  <property name="label" translatable="yes">Drag to reorder</property>
+                </accessibility>
+              </object>
+            </child>
+            <child>
+              <object class="GtkImage">
+                <property name="icon_name">timer-symbolic</property>
+                <property name="tooltip-text" translatable="yes">Timer</property>
+                <accessibility>
+                  <property name="label" translatable="yes">Timer</property>
+                </accessibility>
+              </object>
+            </child>
+          </object>
+        </child>
+        <child>
       <object class="GtkBox">
         <property name="valign">start</property>
         <property name="margin_top">24</property>
@@ -27,6 +59,10 @@
                     <property name="name">edit</property>
                     <property name="child">
                       <object class="GtkEntry" id="title">
+                        <property name="tooltip-text" translatable="yes">Title</property>
+                        <accessibility>
+                          <property name="label" translatable="yes">Title</property>
+                        </accessibility>
                         <property name="halign">center</property>
                         <property name="width_chars">26</property>
                         <property name="placeholder_text" translatable="yes">Title…</property>
@@ -53,7 +89,7 @@
           </object>
         </child>
         <child>
-          <object class="GtkGrid">
+          <object class="GtkGrid" id="buttons">
             <property name="halign">center</property>
             <property name="column_spacing">18</property>
             <property name="column_homogeneous">True</property>
@@ -172,6 +208,37 @@
               </object>
             </child>
           </object>
+        </child>
+        <child>
+          <object class="GtkBox" id="ringing_box">
+            <property name="visible">False</property>
+            <property name="halign">center</property>
+            <property name="spacing">12</property>
+            <child>
+              <object class="GtkButton">
+                <property name="label" translatable="yes">Stop</property>
+                <property name="width-request">120</property>
+                <property name="tooltip-text" translatable="yes">Stop</property>
+                <signal name="clicked" handler="on_stop_button_clicked" swapped="no"/>
+                <style>
+                  <class name="pill"/>
+                  <class name="large-button"/>
+                  <class name="destructive-action"/>
+                </style>
+              </object>
+            </child>
+            <child>
+              <object class="GtkButton" id="snooze_button">
+                <property name="tooltip-text" translatable="yes">+5 min</property>
+                <signal name="clicked" handler="on_snooze_button_clicked" swapped="no"/>
+                <style>
+                  <class name="pill"/>
+                </style>
+              </object>
+            </child>
+          </object>
+        </child>
+      </object>
         </child>
       </object>
     </child>

@@ -4,6 +4,19 @@
 	padding: 6px;
 }
 
+/* A timer or alarm that is ringing. The static highlight stays visible when
+ * animations are disabled. */
+.ringing {
+	background-color: color-mix(in srgb, var(--error-bg-color) 20%, transparent);
+	animation: ringing 1s ease-in-out infinite;
+}
+
+@keyframes ringing {
+	50% {
+		background-color: color-mix(in srgb, var(--error-bg-color) 60%, transparent);
+	}
+}
+
 /* alarms */
 
 .alarm-time {
@@ -57,33 +70,22 @@
 	font-weight: 300;
 }
 
-/* Stopwatch Panel */
+/* Stopwatch laps */
+.laps-list {
+	background: none;
+}
+
 .lap-time {
 	font-weight: bold;
 }
 
-.stopped-stopwatch label,
-.running-stopwatch label,
-.paused-stopwatch label {
-	font-size: 70px;
-	font-weight: lighter;
+/* Reordering */
+row.drop-above {
+	box-shadow: inset 0 3px var(--accent-bg-color);
 }
 
-.stopped-stopwatch .seconds-label,
-.running-stopwatch .seconds-label,
-.paused-stopwatch .seconds-label {
-	font-weight: 300;
-}
-
-.running-stopwatch .seconds-label,
-.running-stopwatch .milliseconds-label {
-	color: var(--accent-color);
-}
-
-.stopped-stopwatch .milliseconds-label,
-.running-stopwatch .milliseconds-label,
-.paused-stopwatch .milliseconds-label {
-	font-size: 50px;
+row.drop-below {
+	box-shadow: inset 0 -3px var(--accent-bg-color);
 }
 
 /* World */

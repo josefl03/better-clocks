@@ -16,6 +16,18 @@
       </item>
     </section>
   </menu>
+  <menu id="new-menu">
+    <section>
+      <item>
+        <attribute name="label" translatable="yes">New _Timer</attribute>
+        <attribute name="action">win.new-timer</attribute>
+      </item>
+      <item>
+        <attribute name="label" translatable="yes">New _Stopwatch</attribute>
+        <attribute name="action">win.new-stopwatch</attribute>
+      </item>
+    </section>
+  </menu>
   <template class="ClocksHeaderBar" parent="AdwBin">
     <child>
       <object class="AdwHeaderBar" id="header_bar">
@@ -33,6 +45,18 @@
                 <property name="child">
                   <object class="GtkButton">
                     <property name="action_name">win.new</property>
+                    <property name="tooltip-text" bind-source="ClocksHeaderBar" bind-property="new-label" bind-flags="sync-create" />
+                    <property name="icon_name">list-add-symbolic</property>
+                  </object>
+                </property>
+              </object>
+            </child>
+            <child>
+              <object class="AdwViewStackPage">
+                <property name="name">new-menu</property>
+                <property name="child">
+                  <object class="GtkMenuButton">
+                    <property name="menu_model">new-menu</property>
                     <property name="tooltip-text" bind-source="ClocksHeaderBar" bind-property="new-label" bind-flags="sync-create" />
                     <property name="icon_name">list-add-symbolic</property>
                   </object>

@@ -24,8 +24,17 @@ public class Item : Object, ContentItem {
     public enum State {
         STOPPED,
         RUNNING,
-        PAUSED
+        PAUSED,
+        RINGING
     }
+
+    public const int MAX_SNOOZES = 3;
+    private const int SNOOZE_SECONDS = 5 * 60;
+
+    private static uint last_id = 0;
+    // Identifies the timer in notification actions
+    public string id { get; private set; }
+    public int snooze_count { get; private set; default = 0; }
 
     private State _state;
     public State state {
@@ -53,11 +62,10 @@ public class Item : Object, ContentItem {
     private int stored_minute;
     private int stored_second;
 
-
-    public signal void ring ();
     public signal void countdown_updated (int hours, int minutes, int seconds);
 
     construct {
+        id = "timer-%u".printf (++last_id);
         timer = new Utils.Chronometer ();
         update_state ();
     }
@@ -114,6 +122,23 @@ public class Item : Object, ContentItem {
         }
     }
 
+    public void stop () {
+        state = State.STOPPED;
+    }
+
+    public void snooze () {
+        if (state != State.RINGING || snooze_count >= MAX_SNOOZES) {
+            return;
+        }
+
+        snooze_count++;
+        span = SNOOZE_SECONDS;
+        stored_hour = 0;
+        stored_minute = SNOOZE_SECONDS / 60;
+        stored_second = 0;
+        state = State.RUNNING;
+    }
+
     private void update_state () {
         if (timeout_id != 0) {
             Source.remove (timeout_id);
@@ -122,6 +147,7 @@ public class Item : Object, ContentItem {
 
         switch (_state) {
         case State.STOPPED:
+            snooze_count = 0;
             stored_hour = hours;
             stored_minute = minutes;
             stored_second = seconds;
@@ -138,6 +164,10 @@ public class Item : Object, ContentItem {
             timer.start ();
             countdown_updated (stored_hour, stored_minute, stored_second);
             break;
+        case State.RINGING:
+            stored_hour = stored_minute = stored_second = 0;
+            countdown_updated (0, 0, 0);
+            break;
         }
     }
 
@@ -150,8 +180,7 @@ public class Item : Object, ContentItem {
         var e = timer.elapsed ();
         if (e >= span) {
             timeout_id = 0;
-            state = Item.State.STOPPED;
-            ring ();
+            state = Item.State.RINGING;
             return Source.REMOVE;
         }
 
@@ -182,35 +211,6 @@ public class Item : Object, ContentItem {
 
     public int get_stored_second () {
         return stored_second;
-    }
-
-    public static int compare (Item a, Item b) {
-        if (a.state == STOPPED && b.state != STOPPED)
-            return 1;
-
-        if (a.state != STOPPED && b.state == STOPPED)
-            return -1;
-
-        if (a.state != STOPPED) {
-            if (a.span < b.span)
-                return -1;
-
-            if (a.span > b.span)
-                return 1;
-
-            return 0;
-        }
-
-        int a_seconds = a.get_total_seconds ();
-        int b_seconds = b.get_total_seconds ();
-
-        if (a_seconds < b_seconds)
-            return -1;
-
-        if (a_seconds > b_seconds)
-            return 1;
-
-        return 0;
     }
 }
 

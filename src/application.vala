@@ -28,6 +28,8 @@ public class Application : Adw.Application {
         { "stop-alarm", null, "s" },
         { "snooze-alarm", null, "s" },
         { "quit", on_quit_activate },
+        { "stop-timer", null, "s" },
+        { "snooze-timer", null, "s" },
         { "add-location", on_add_location_activate, "v" }
     };
 

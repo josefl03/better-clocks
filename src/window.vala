@@ -22,6 +22,8 @@ namespace Clocks {
 public class Window : Adw.ApplicationWindow {
     private const GLib.ActionEntry[] ACTION_ENTRIES = {
         { "new", on_new_activate },
+        { "new-timer", on_new_timer_activate },
+        { "new-stopwatch", on_new_stopwatch_activate },
         { "help", on_help_activate },
         { "navigate-forward", on_navigate_forward },
         { "navigate-backward", on_navigate_backward },
@@ -51,8 +53,6 @@ public class Window : Adw.ApplicationWindow {
     [GtkChild]
     private unowned Alarm.RingingPanel alarm_ringing_panel;
     [GtkChild]
-    private unowned Stopwatch.Face stopwatch;
-    [GtkChild]
     private unowned Timer.Face timer;
 
     private GLib.Settings settings;
@@ -74,9 +74,6 @@ public class Window : Adw.ApplicationWindow {
                             "set-page", "s", "alarm");
         add_binding_action (Gdk.Key.@3,
                             Gdk.ModifierType.ALT_MASK,
-                            "set-page", "s", "stopwatch");
-        add_binding_action (Gdk.Key.@4,
-                            Gdk.ModifierType.ALT_MASK,
                             "set-page", "s", "timer");
     }
 
@@ -89,7 +86,9 @@ public class Window : Adw.ApplicationWindow {
         settings.delay ();
 
         // GSettings gives us the nick, which matches the stack page name
-        stack.visible_child_name = settings.get_string ("panel-id");
+        // The stopwatch now lives in the timer tab
+        var page = settings.get_string ("panel-id");
+        stack.visible_child_name = page == "stopwatch" ? "timer" : page;
 
         inited = true;
 
@@ -117,16 +116,15 @@ public class Window : Adw.ApplicationWindow {
         // Immediately check if we need to notify the user about alarms
         Utils.WallClock.get_default ().tick ();
 
-        stopwatch.notify["state"].connect ((w) => {
-            var stopwatch_stack_page = stack.get_page (stopwatch);
-            stopwatch_stack_page.needs_attention = (stopwatch.state == Stopwatch.Face.State.RUNNING);
-        });
-
         timer.ring.connect ((w) => {
+            var switching = stack.visible_child != w || navigation_view.visible_page != main_page;
             close_standalone ();
             stack.visible_child = w;
+            // Switching restores the focus inside the tab, maybe to a Stop button
+            if (switching) {
+                set_focus (null);
+            }
         });
-
 
         timer.notify["is-running"].connect ((w) => {
             var timer_stack_page = stack.get_page (timer);
@@ -140,6 +138,14 @@ public class Window : Adw.ApplicationWindow {
 
     private void on_new_activate () {
         ((Clock) stack.visible_child).activate_new ();
+    }
+
+    private void on_new_timer_activate () {
+        timer.activate_new ();
+    }
+
+    private void on_new_stopwatch_activate () {
+        timer.add_stopwatch ();
     }
 
     public void show_world () {
@@ -323,9 +329,6 @@ public class Window : Adw.ApplicationWindow {
             stack.visible_child_name = "alarm";
             break;
         case "alarm":
-            stack.visible_child_name = "stopwatch";
-            break;
-        case "stopwatch":
             stack.visible_child_name = "timer";
             break;
         case "timer":
@@ -343,11 +346,8 @@ public class Window : Adw.ApplicationWindow {
         case "alarm":
             stack.visible_child_name = "world";
             break;
-        case "stopwatch":
-            stack.visible_child_name = "alarm";
-            break;
         case "timer":
-            stack.visible_child_name = "stopwatch";
+            stack.visible_child_name = "alarm";
             break;
         }
     }

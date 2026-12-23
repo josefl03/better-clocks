@@ -9,8 +9,8 @@ src/alarm-setup-dialog.c
 src/alarm-sound-model.c
 src/application.c
 src/main.c
-src/stopwatch-face.c
 src/stopwatch-laps-row.c
+src/stopwatch-row.c
 src/timer-face.c
 src/timer-setup-dialog.c
 src/utils.c

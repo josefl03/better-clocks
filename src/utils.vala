@@ -464,10 +464,15 @@ public class Bell : Object {
         file = sound;
     }
 
-    private void ring_real (bool repeat) {
+    public void ring () {
+        // Already ringing: don't restart the sound
+        if (media_file != null) {
+            return;
+        }
+
         media_file = Gtk.MediaFile.for_file (file);
 
-        media_file.set_loop (repeat);
+        media_file.set_loop (true);
         media_file.notify["prepared"].connect (() => {
             if (!media_file.has_audio) {
                 warning ("Invalid sound");
@@ -475,19 +480,6 @@ public class Bell : Object {
         });
 
         media_file.play_now ();
-    }
-
-    public void ring_once () {
-        ring_real (false);
-    }
-
-    public void ring () {
-        // Already ringing: don't restart the sound
-        if (media_file != null && media_file.loop) {
-            return;
-        }
-
-        ring_real (true);
     }
 
     public void stop () {

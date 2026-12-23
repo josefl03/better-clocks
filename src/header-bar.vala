@@ -21,6 +21,7 @@
 
 public enum Clocks.ButtonMode {
     NEW,
+    NEW_MENU,
     NONE
 }
 
@@ -35,6 +36,9 @@ public class Clocks.HeaderBar : Adw.Bin {
             switch (value) {
                 case NEW:
                     start_button_stack.visible_child_name = "new";
+                    break;
+                case NEW_MENU:
+                    start_button_stack.visible_child_name = "new-menu";
                     break;
                 case NONE:
                     start_button_stack.visible_child_name = "empty";
