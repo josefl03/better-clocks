@@ -17,6 +17,15 @@ stays installed. Uninstall:
     sudo ninja -C _build uninstall
     sudo glib-compile-schemas /usr/local/share/glib-2.0/schemas
 
+Build dependencies on Ubuntu 26.04:
+
+    sudo apt install meson valac libadwaita-1-dev libgweather-4-dev libgeocode-glib-dev \
+        libgnome-desktop-4-dev libgeoclue-2-dev libicu-dev gettext itstool vorbis-tools \
+        desktop-file-utils appstream
+
+After installing, quit the running instance (`gapplication action org.gnome.clocks quit`);
+closing the window leaves the old binary running. Keep the build directory: `uninstall` needs it.
+
 ## Parts this fork touches
 
 | Path | Contents |
@@ -77,3 +86,36 @@ number of snoozes used in the current occurrence.
 - **Breakpoint order in `window.ui` matters**: only the last matching one applies, so each
   one lists every setter it needs.
 - **`Window.compact` has a getter** because `AdwBreakpoint` reads the old value to restore it.
+
+## Updating from GNOME
+
+The branch is based on tag `50.0`. On a new clone, add the remote first:
+
+    git remote add upstream https://gitlab.gnome.org/GNOME/gnome-clocks.git
+    git fetch upstream --tags
+    git merge <tag>
+
+A trial merge of `51.0` (not done, not built) conflicts in `meson.build` and in the UI files
+`alarm-ringing-panel` (deleted here), `alarm-row`, `stopwatch-laps-row`, `timer-face`,
+`timer-row` and `world-standalone`. Also review upstream changes to `stopwatch-face.*`, which
+this fork replaced with `stopwatch-{item,row}`. Keep the `-better.N` version suffix.
+
+## Checking a change
+
+`meson test` covers elapsed time, reordering, persistence, snooze limit and laps. It does not
+cover the interface, sound or alarm logic. After a change there, check by hand:
+
+1. A timer and an alarm ring until Stop; Space, Enter and Escape do not silence them.
+2. "+5 min" works 3 times, then only Stop remains.
+3. Two items ringing: each stops on its own, the sound ends with the last one.
+4. A running stopwatch and timer keep counting across a suspend.
+5. Drag a row to the other end of the list; restart and check names and order.
+6. At 240x180 a ringing row shows Stop and "+5 min".
+
+In a virtual machine `rtcwake -m freeze` may not stop the monotonic clock, so it proves
+nothing. This does a real suspend that resumes after 60 s (as root):
+
+    echo 60 > /sys/module/suspend/parameters/pm_test_delay
+    echo core > /sys/power/pm_test
+    echo standby > /sys/power/state
+    echo none > /sys/power/pm_test

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24: maintenance notes
+
+- `ARCHITECTURE.md`: build dependencies, updating from GNOME and manual checks.
+
 ## 2026-12-24: Better Clocks 50.0-better.1 (from gnome-clocks 50.0)
 
 - **Suspend no longer pauses the count.** Cause: `GLib.Timer` uses CLOCK_MONOTONIC, which
