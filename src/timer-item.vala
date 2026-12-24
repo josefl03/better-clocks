@@ -35,6 +35,12 @@ public class Item : Object, ContentItem {
     // Identifies the timer in notification actions
     public string id { get; private set; }
     public int snooze_count { get; private set; default = 0; }
+    // Time added by snoozing, on top of the programmed duration
+    public int extra_seconds {
+        get { return snooze_count * SNOOZE_SECONDS; }
+    }
+    // When a running timer will ring, or a ringing one rang
+    public GLib.DateTime? end_time { get; private set; }
 
     private State _state;
     public State state {
@@ -70,7 +76,7 @@ public class Item : Object, ContentItem {
         update_state ();
     }
 
-    private int get_total_seconds () {
+    public int get_total_seconds () {
         return hours * 3600 + minutes * 60 + seconds;
     }
 
@@ -148,6 +154,7 @@ public class Item : Object, ContentItem {
         switch (_state) {
         case State.STOPPED:
             snooze_count = 0;
+            end_time = null;
             stored_hour = hours;
             stored_minute = minutes;
             stored_second = seconds;
@@ -156,12 +163,14 @@ public class Item : Object, ContentItem {
             countdown_updated (stored_hour, stored_minute, stored_second);
             break;
         case State.PAUSED:
+            end_time = null;
             span -= timer.elapsed ();
             timer.stop ();
             break;
         case State.RUNNING:
             timeout_id = GLib.Timeout.add (100, tick_cb);
             timer.start ();
+            end_time = new GLib.DateTime.now_utc ().add_seconds (span);
             countdown_updated (stored_hour, stored_minute, stored_second);
             break;
         case State.RINGING:

@@ -50,14 +50,20 @@ void test_snooze () {
         assert (timer.state == Clocks.Timer.Item.State.RUNNING);
         assert (timer.snooze_count == i);
         assert (timer.get_stored_minute () == 5);
+        assert (timer.extra_seconds == i * 300);
+        var left = timer.end_time.difference (new DateTime.now_utc ()) / (double) TimeSpan.SECOND;
+        assert (left > 299 && left <= 300);
     }
+
+    timer.state = Clocks.Timer.Item.State.PAUSED;
+    assert (timer.end_time == null && timer.extra_seconds == 900);
 
     timer.state = Clocks.Timer.Item.State.RINGING;
     timer.snooze ();
     assert (timer.state == Clocks.Timer.Item.State.RINGING);
 
     timer.stop ();
-    assert (timer.snooze_count == 0);
+    assert (timer.snooze_count == 0 && timer.extra_seconds == 0 && timer.end_time == null);
     assert (timer.get_stored_minute () == 1);
 }
 

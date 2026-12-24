@@ -3,6 +3,7 @@
 A private fork of gnome-clocks 50.0. Differences from upstream:
 
 - Alarms and timers ring until you press Stop or "+5 min" (at most 3 times).
+- Each timer shows its end time and, after "+5 min", the duration plus the extra time.
 - Stopwatches and timers are in one tab, with names and manual ordering.
 - Suspending the computer does not stop the count.
 - The window can shrink to 240x180.

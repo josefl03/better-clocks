@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24: end time and extra time on timers
+
+- A running timer shows when it ends ("Ends at 13:50"); a ringing one shows when
+  it ended.
+- After "+5 min" the row also shows the programmed duration plus the added time
+  ("30:00 + 5:00 extra"), instead of looking like a new 5 minute timer.
+
 ## 2026-12-24: softer alarm sound
 
 - The default sound is now a soft mallet chime (C5 E5 G5 C6, peak -9 dBFS). The

@@ -60,6 +60,8 @@ number of snoozes used in the current occurrence.
 ## Behaviour
 
 - Ringing never times out. Only Stop or "+5 min" ends it, at most 3 snoozes of 5 minutes.
+- A running or ringing timer row shows its end time (`Item.end_time`); after a snooze it
+  also shows the programmed duration plus `Item.extra_seconds`.
 - An alarm more than 5 minutes late when loaded is marked missed instead of ringing.
 - Alarms ring only while the app runs; closing the window keeps it running.
 - Snoozed alarms are polled every second, because `WallClock` ticks once a minute.

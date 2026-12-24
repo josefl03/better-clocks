@@ -63,6 +63,8 @@ public class Row : Gtk.ListBoxRow {
 
     [GtkChild]
     private unowned Gtk.Label timer_name;
+    [GtkChild]
+    private unowned Gtk.Label info_label;
 
     [GtkChild]
     private unowned Gtk.Stack name_stack;
@@ -206,11 +208,44 @@ public class Row : Gtk.ListBoxRow {
             }
         }
 
+        update_info ();
+
         if (item != null) {
             update_countdown (item.get_stored_hour (), item.get_stored_minute (), item.get_stored_second ());
         } else {
             update_countdown (0, 0, 0);
         }
+    }
+
+    // End time and, after snoozing, how long the timer already was
+    private void update_info () {
+        string[] lines = {};
+
+        if (item != null && item.end_time != null) {
+            var wallclock = Utils.WallClock.get_default ();
+            var end = item.end_time.to_timezone (wallclock.timezone);
+            var time = wallclock.format_time (end, false);
+            if (end.get_day_of_year () != new GLib.DateTime.now (wallclock.timezone).get_day_of_year ()) {
+                time = "%s %s".printf (end.format ("%a"), time);
+            }
+            lines += (item.state == RINGING ? _("Ended at %s") : _("Ends at %s")).printf (time);
+        }
+
+        if (item != null && item.extra_seconds > 0) {
+            // Translators: the programmed duration of a timer plus the snoozed time
+            lines += _("%s + %s extra").printf (format_duration (item.get_total_seconds ()),
+                                                format_duration (item.extra_seconds));
+        }
+
+        info_label.label = string.joinv ("\n", lines);
+        info_label.visible = lines.length > 0;
+    }
+
+    private static string format_duration (int seconds) {
+        if (seconds >= 3600) {
+            return "%d:%02d:%02d".printf (seconds / 3600, seconds / 60 % 60, seconds % 60);
+        }
+        return "%d:%02d".printf (seconds / 60, seconds % 60);
     }
 
     private void update_countdown (int h, int m, int s ) {
