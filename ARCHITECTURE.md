@@ -39,7 +39,7 @@ closing the window leaves the old binary running. Keep the build directory: `uni
 | `src/widgets.vala` | `ContentStore` (ordered list, `move`, serialization) |
 | `src/window.vala`, `data/ui/window.ui` | tabs, shortcuts, breakpoints |
 | `data/css/gnome-clocks.css` | ringing highlight, row spacing, compact style |
-| `data/sounds/alarms/digital-alarm.flac` | default sound, from `build-aux/make-digital-alarm.py` |
+| `data/sounds/alarms/digital-alarm.flac` | default sound (soft chime, kept near 1 kHz and below), from `build-aux/make-digital-alarm.py` |
 | `tests/` | chronometer and item tests |
 
 ## Data in GSettings (`org.gnome.clocks`)

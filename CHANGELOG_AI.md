@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24: softer alarm sound
+
+- The default sound is now a soft mallet chime (C5 E5 G5 C6, peak -9 dBFS). The
+  previous 2048 Hz beep hurt the ears. File name and resource URI do not change,
+  so saved alarms use the new sound.
+
 ## 2026-12-24: maintenance notes
 
 - `ARCHITECTURE.md`: build dependencies, updating from GNOME and manual checks.

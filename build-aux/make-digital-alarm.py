@@ -12,34 +12,44 @@ import sys
 import wave
 
 RATE = 44100
-FREQ = 2048
-HARMONICS = ((1, 1.0), (3, 0.33), (5, 0.2))
-BEEP = 0.1
-STEP = 0.2  # beep plus gap
-GROUP = 1.25  # four beeps plus pause
-GROUPS = 8
-FADE = 0.005
-PEAK = 10 ** (-3 / 20)
+# Soft mallet chime. The ear is most sensitive from 2 to 4 kHz, so the notes
+# stay near 1 kHz and below, start gently and ring out.
+NOTES = (523.25, 659.25, 783.99, 1046.5)  # C5 E5 G5 C6
+PARTIALS = ((1, 1.0), (2, 0.2), (3, 0.05))
+STEP = 0.18  # between note starts
+NOTE = 0.9
+GROUP = 2.0  # four notes plus pause
+GROUPS = 5
+ATTACK = 0.02
+DECAY = 0.3  # time constant of the ring out
+RELEASE = 0.05
+PEAK = 10 ** (-9 / 20)
 
 
-def beep():
-    n = round(BEEP * RATE)
-    fade = round(FADE * RATE)
-    tone = [
-        min(1.0, i / fade, (n - 1 - i) / fade)
-        * sum(a * math.sin(2 * math.pi * FREQ * h * i / RATE) for h, a in HARMONICS)
-        for i in range(n)
-    ]
-    scale = PEAK * 32767 / max(map(abs, tone))
-    return array.array("h", (round(x * scale) for x in tone))
+def note(freq):
+    n = round(NOTE * RATE)
+    tone = []
+    for i in range(n):
+        t = i / RATE
+        envelope = min(1.0, t / ATTACK, (n - 1 - i) / (RELEASE * RATE))
+        tone.append(
+            envelope
+            * math.exp(-t / DECAY)
+            * sum(a * math.sin(2 * math.pi * freq * h * t) for h, a in PARTIALS)
+        )
+    return tone
 
 
-samples = array.array("h", [0]) * round(GROUPS * GROUP * RATE)
-tone = beep()
-for group in range(GROUPS):
-    for i in range(4):
-        start = round((group * GROUP + i * STEP) * RATE)
-        samples[start : start + len(tone)] = tone
+mix = [0.0] * round(GROUPS * GROUP * RATE)
+for index, freq in enumerate(NOTES):
+    tone = note(freq)
+    for group in range(GROUPS):
+        start = round((group * GROUP + index * STEP) * RATE)
+        for i, x in enumerate(tone):
+            mix[start + i] += x
+
+scale = PEAK * 32767 / max(map(abs, mix))
+samples = array.array("h", (round(x * scale) for x in mix))
 
 if sys.byteorder == "big":
     samples.byteswap()
