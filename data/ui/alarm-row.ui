@@ -90,6 +90,9 @@
         </child>
         <child>
           <object class="GtkBox" id="ringing_box">
+            <style>
+              <class name="ringing-actions"/>
+            </style>
             <property name="visible">False</property>
             <property name="halign">center</property>
             <property name="spacing">12</property>

@@ -8,10 +8,9 @@
           <object class="GtkBox">
             <property name="halign">start</property>
             <property name="valign">start</property>
-            <property name="margin_start">9</property>
-            <property name="margin_top">9</property>
             <property name="spacing">6</property>
             <style>
+              <class name="row-tools"/>
               <class name="dimmed"/>
             </style>
             <child>
@@ -30,6 +29,9 @@
                 <accessibility>
                   <property name="label" translatable="yes">Timer</property>
                 </accessibility>
+                <style>
+                  <class name="row-type"/>
+                </style>
               </object>
             </child>
           </object>
@@ -37,10 +39,10 @@
         <child>
       <object class="GtkBox">
         <property name="valign">start</property>
-        <property name="margin_top">24</property>
-        <property name="margin_bottom">24</property>
         <property name="orientation">vertical</property>
-        <property name="spacing">6</property>
+        <style>
+          <class name="row-content"/>
+        </style>
         <child>
           <object class="GtkLabel" id="countdown_label">
             <property name="label">00 ∶ 00 ∶ 00</property>
@@ -64,7 +66,8 @@
                           <property name="label" translatable="yes">Title</property>
                         </accessibility>
                         <property name="halign">center</property>
-                        <property name="width_chars">26</property>
+                        <property name="width_chars">8</property>
+                        <property name="max_width_chars">26</property>
                         <property name="placeholder_text" translatable="yes">Title…</property>
                       </object>
                     </property>
@@ -75,6 +78,7 @@
                     <property name="name">display</property>
                     <property name="child">
                       <object class="GtkLabel" id="timer_name">
+                        <property name="ellipsize">end</property>
                         <property name="halign">center</property>
                         <property name="valign">start</property>
                         <style>
@@ -211,19 +215,22 @@
         </child>
         <child>
           <object class="GtkBox" id="ringing_box">
+            <style>
+              <class name="ringing-actions"/>
+            </style>
             <property name="visible">False</property>
             <property name="halign">center</property>
             <property name="spacing">12</property>
             <child>
               <object class="GtkButton">
                 <property name="label" translatable="yes">Stop</property>
-                <property name="width-request">120</property>
                 <property name="tooltip-text" translatable="yes">Stop</property>
                 <signal name="clicked" handler="on_stop_button_clicked" swapped="no"/>
                 <style>
                   <class name="pill"/>
                   <class name="large-button"/>
                   <class name="destructive-action"/>
+                  <class name="stop-button"/>
                 </style>
               </object>
             </child>

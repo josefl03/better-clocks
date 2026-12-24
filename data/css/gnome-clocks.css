@@ -17,6 +17,37 @@
 	}
 }
 
+/* Spacing of the lists and rows, overridden in compact windows */
+.content-list {
+	margin: 18px 12px;
+}
+
+.row-content {
+	margin: 24px 0;
+	border-spacing: 6px;
+}
+
+.row-tools {
+	margin: 9px 0 0 9px;
+}
+
+.lap-content {
+	margin: 18px;
+	border-spacing: 18px;
+}
+
+.day-picker {
+	margin: 12px;
+}
+
+.day-picker > box {
+	border-spacing: 6px;
+}
+
+.stop-button {
+	min-width: 56px;
+}
+
 /* alarms */
 
 .alarm-time {
@@ -120,4 +151,127 @@ row.drop-below {
 
 .civil, .day {
 	--pill-color: var(--yellow-5);
+}
+
+/* Compact: small windows. See the breakpoints in window.ui */
+window.compact headerbar {
+	min-height: 28px;
+}
+
+window.compact headerbar > windowhandle > box {
+	min-height: 28px;
+	padding: 2px 3px;
+	border-spacing: 3px;
+}
+
+window.compact headerbar button {
+	min-width: 28px;
+	min-height: 28px;
+}
+
+window.compact windowcontrols {
+	border-spacing: 0;
+}
+
+window.compact headerbar windowcontrols > button {
+	min-width: 24px;
+	min-height: 24px;
+	padding: 2px 0;
+}
+
+window.compact headerbar button.image-button,
+window.compact headerbar menubutton > button {
+	padding: 0;
+}
+
+window.compact .content-list {
+	margin: 4px 6px;
+}
+
+window.compact .row-content {
+	margin: 2px 0;
+	border-spacing: 0;
+}
+
+window.compact .row-content entry {
+	min-height: 26px;
+}
+
+window.compact .row-tools {
+	margin: 4px 0 0 3px;
+}
+
+window.compact .row-tools image {
+	-gtk-icon-size: 12px;
+}
+
+window.compact .row-type {
+	opacity: 0;
+}
+
+window.compact .timer-countdown {
+	font-size: 28pt;
+}
+
+window.compact .large-button {
+	padding: 0;
+}
+
+window.compact .row-content button.pill,
+window.compact .ringing-actions button.pill {
+	padding: 6px 10px;
+}
+
+window.compact .lap-content {
+	margin: 6px;
+	border-spacing: 6px;
+	font-size: 0.85em;
+}
+
+window.compact .day-picker {
+	margin: 6px;
+}
+
+window.compact .day-picker > box {
+	border-spacing: 2px;
+}
+
+window.compact .day-picker button {
+	min-width: 26px;
+	min-height: 26px;
+	padding: 0;
+}
+
+window.compact .alarm-time {
+	font-size: 1.8em;
+}
+
+window.compact .clock-time {
+	font-size: 1.3em;
+}
+
+window.compact .clocks-spinbutton {
+	font-size: 26pt;
+}
+
+window.compact .clocks-spinbutton > text {
+	padding: 0 2px;
+}
+
+window.compact .clocks-spinbutton button {
+	min-height: 24px;
+	min-width: 24px;
+	padding: 0;
+}
+
+window.compact .clocks-timer-label {
+	font-size: 26pt;
+}
+
+window.compact .clocks-standalone-label-small {
+	font-size: 2.6em;
+}
+
+window.compact .clocks-secondary-standalone-label {
+	font-size: 11pt;
 }

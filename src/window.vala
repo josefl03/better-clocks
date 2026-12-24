@@ -53,6 +53,21 @@ public class Window : Adw.ApplicationWindow {
 
     private GLib.Settings settings;
 
+    // Set by the breakpoints for small windows, styled in the CSS
+    public bool compact {
+        // AdwBreakpoint reads it to restore the value when unapplying
+        get {
+            return has_css_class ("compact");
+        }
+        set {
+            if (value) {
+                add_css_class ("compact");
+            } else {
+                remove_css_class ("compact");
+            }
+        }
+    }
+
     // DIY DzlBindingGroup
     private Binding? bind_button_mode = null;
     private Binding? bind_new_label = null;
