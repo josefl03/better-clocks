@@ -154,6 +154,11 @@ row.drop-below {
 }
 
 /* Compact: small windows. See the breakpoints in window.ui */
+/* No room for the name next to the buttons */
+window.compact headerbar label.title {
+	opacity: 0;
+}
+
 window.compact headerbar {
 	min-height: 28px;
 }

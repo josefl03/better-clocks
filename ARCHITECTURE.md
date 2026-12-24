@@ -1,6 +1,6 @@
 # Better Clocks: architecture
 
-A private fork of gnome-clocks 50.0 (Vala, GTK 4, libadwaita) with alarms and timers that
+"Better Clocks", a fork of gnome-clocks 50.0 (Vala, GTK 4, libadwaita) with alarms and timers that
 ring until the user answers, stopwatches and timers in one list, counting that survives
 suspend, and a smaller minimum window.
 
@@ -25,6 +25,17 @@ Build dependencies on Ubuntu 26.04:
 
 After installing, quit the running instance (`gapplication action org.gnome.clocks quit`);
 closing the window leaves the old binary running. Keep the build directory: `uninstall` needs it.
+
+## Name and releases
+
+Only the visible name and the icon differ from upstream: the app id (`org.gnome.clocks`),
+binary, settings and translation domain are kept, so it replaces the distribution package
+and shares its data. The name is not translatable.
+
+`.github/workflows/ci.yml` builds in an `ubuntu:26.04` container, tests, and packages with
+`build-aux/deb/build.sh`. A `v*` tag publishes the `.deb` as a release: bump the version in
+`meson.build` and add a `<release>` to the metainfo first. Screenshots used by the README
+and metainfo are in `data/screenshots/`.
 
 ## Parts this fork touches
 

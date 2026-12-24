@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24: public release as Better Clocks (50.0-better.2)
+
+- Visible name "Better Clocks" and a new icon. App id, binary and settings unchanged.
+- README, community files, screenshots, GitHub Actions CI and a `.deb` release.
+- The title is hidden in compact windows: it did not fit at 240 px.
+
 ## 2026-12-24: end time and extra time on timers
 
 - A running timer shows when it ends ("Ends at 13:50"); a ringing one shows when

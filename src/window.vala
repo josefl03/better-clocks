@@ -264,13 +264,14 @@ public class Window : Adw.ApplicationWindow {
         };
 
         var about = new Adw.AboutDialog () {
-            application_name = _("Clocks"),
+            application_name = "Better Clocks",
             application_icon = Config.APP_ID,
-            developer_name = _("The GNOME Project"),
+            developer_name = "josefl03, based on GNOME Clocks",
             version = Config.VERSION,
             copyright = COPYRIGHT,
             developers = DEVELOPERS,
-            issue_url = "https://gitlab.gnome.org/GNOME/gnome-clocks/-/issues/",
+            website = "https://github.com/josefl03/better-clocks",
+            issue_url = "https://github.com/josefl03/better-clocks/issues",
             license_type = Gtk.License.GPL_2_0,
             translator_credits = _("translator-credits")
         };
@@ -314,7 +315,7 @@ public class Window : Adw.ApplicationWindow {
         if (navigation_view.visible_page == world_subpage) {
             title = world_standalone.title;
         } else {
-            title = _("Clocks");
+            title = "Better Clocks";
         }
     }
 

@@ -60,7 +60,7 @@
             <signal name="notify::visible-page" handler="visible_page_changed"/>
             <child>
               <object class="AdwNavigationPage" id="main_page">
-                <property name="title" translatable="yes">Clocks</property>
+                <property name="title">Better Clocks</property>
                 <child>
                   <object class="AdwToolbarView">
                     <child type="top">

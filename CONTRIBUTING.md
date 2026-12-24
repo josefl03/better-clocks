@@ -1,47 +1,15 @@
 # Contributing
 
-This file is intended to help new developers to get started with developing for
-Clocks. Feel free to skip sections if you know what they are about.
+Open an issue before a large change. Small fixes can go straight to a pull request.
 
-Another good source for general information is:
+1. Build and run the tests as described in the [README](README.md#build-from-source).
+2. Read [ARCHITECTURE.md](ARCHITECTURE.md). Its "Checking a change" section lists what the
+   tests do not cover and must be tried by hand.
+3. Use [conventional commit](https://www.conventionalcommits.org/) messages (`feat:`, `fix:`,
+   `docs:`).
+4. In the pull request, say what you checked. Add a screenshot for visual changes.
 
-<https://welcome.gnome.org/app/Clocks/>
+A bug that also happens in GNOME Clocks is welcome here, and worth reporting to
+[GNOME](https://gitlab.gnome.org/GNOME/gnome-clocks/-/issues) too.
 
----
-
-## 1. How to Provide a Good Patch
-
-* Make sure you have just what belongs there in the changeset.
-* Read <https://handbook.gnome.org/development/commit-messages.html> carefully.
-* The preferred way of appending patches to bugs is via `git bz`.
-  * As an alternative you can use `git format-patch HEAD~1`.
-* The bugtracker has some quite cool features; use them!
-* Click on review to write comments to other or your patches or to comment comments on these patches.
-* Don't be afraid about criticism! The review process is probably going to be long.
-* We don't dislike you! We really appreciate your work.
-
----
-
-## 2. Getting Started With Vala
-
-Check out:
-
-<https://vala.dev>
-
-Vala basics in 5 minutes:
-
-<https://www.youtube.com/watch?v=k9hE0mumsCM>
-
-Good reference for the libraries used here:
-
-<https://www.valadoc.org/>
-
-Information about UI-templates:
-
-<https://blogs.gnome.org/tvb/2013/05/29/composite-templates-lands-in-vala/>
-
----
-
-## 3. Getting Started With Clocks
-
-The best way to get started is to fix small bugs. If you don't find them, ask on IRC.
+Contributions are licensed under GPL-2.0-or-later.
