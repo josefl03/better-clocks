@@ -31,7 +31,8 @@
 
   <steps>
     <item>
-      <p>Press the <gui style="button">Timer</gui> button.</p>
+      <p>Press the <gui style="button">Timers</gui> button. If the list is not empty,
+      press <gui style="button">+</gui> and choose <gui>New Timer</gui>.</p>
     </item>
     <item>
       <p>Set your time for the countdown.</p>

@@ -26,8 +26,8 @@
 
   <title>Add an alarm</title>
 
-  <p>You can add an alarm for specific days of the week. It will go off
-  regardless of whether <app>Clocks</app> is open or not.</p>
+  <p>You can add an alarm for specific days of the week. <app>Clocks</app>
+  must be running for it to go off; closing the window keeps it running.</p>
 
   <steps>
     <item>

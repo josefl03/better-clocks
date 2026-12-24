@@ -35,7 +35,11 @@
 
   <steps>
     <item>
-      <p>Press the <gui style="button">Stopwatch</gui> button.</p>
+      <p>Press the <gui style="button">Timers</gui> button.</p>
+    </item>
+    <item>
+      <p>Press <gui style="button">+</gui> and choose <gui>New Stopwatch</gui>. If the
+      list is empty, press <gui style="button">Add Stopwatch</gui> instead.</p>
     </item>
     <item>
       <p>Press <gui style="button">Start</gui> to start the stopwatch.</p>
@@ -49,14 +53,14 @@
         </item>
         <item>
           <p>Press <gui style="button">Pause</gui> to pause the stopwatch and
-          <gui style="button">Resume</gui> when you are ready to resume
+          <gui style="button">Start</gui> when you are ready to resume
           timing the task.</p>
         </item>
       </list>
     </item>
   </steps>
 
-  <p>You can use the <gui style="button">Clear</gui> button to reset the
+  <p>You can use the <gui style="button">Reset</gui> button to reset the
   stopwatch when it is paused.</p>
 
   <note style="info">
