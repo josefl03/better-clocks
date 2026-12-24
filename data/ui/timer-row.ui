@@ -229,14 +229,14 @@
                 <style>
                   <class name="pill"/>
                   <class name="large-button"/>
-                  <class name="destructive-action"/>
+                  <class name="suggested-action"/>
                   <class name="stop-button"/>
                 </style>
               </object>
             </child>
             <child>
               <object class="GtkButton" id="snooze_button">
-                <property name="tooltip-text" translatable="yes">+5 min</property>
+                <property name="tooltip-text" translatable="yes">Snooze for 5 minutes</property>
                 <signal name="clicked" handler="on_snooze_button_clicked" swapped="no"/>
                 <style>
                   <class name="pill"/>
