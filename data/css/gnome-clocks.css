@@ -29,8 +29,7 @@
 	font-size: 18pt;
 }
 
-.clocks-standalone-label,
-.clocks-ringing-label {
+.clocks-standalone-label {
 	font-size: 6em;
 	font-weight: 300;
 }
@@ -38,11 +37,6 @@
 .clocks-standalone-label-small {
 	font-size: 4.0em;
 	font-weight: 300;
-}
-
-.clocks-ringing-title {
-	font-size: 1.5em;
-	font-weight: bold;
 }
 
 .clocks-alarm-setup-time {

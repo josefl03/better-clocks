@@ -5,7 +5,6 @@ data/org.gnome.clocks.gschema.xml.in
 data/org.gnome.clocks.metainfo.xml.in.in
 data/ui/alarm-day-picker-row.ui
 data/ui/alarm-face.ui
-data/ui/alarm-ringing-panel.ui
 data/ui/alarm-row.ui
 data/ui/alarm-setup-dialog.ui
 data/ui/header-bar.ui

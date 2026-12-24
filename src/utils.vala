@@ -452,7 +452,11 @@ public class Weekdays {
 }
 
 public class Bell : Object {
-    private Gtk.MediaFile media_file;
+    // Finalizing a Gtk.MediaFile can segfault inside GstPlay, so stopped
+    // ones are kept here and reused instead of being released
+    private static GenericArray<Gtk.MediaFile>? idle;
+
+    private Gtk.MediaFile? media_file;
     private GLib.File file;
 
     public Bell (GLib.File sound) {
@@ -464,21 +468,41 @@ public class Bell : Object {
         file = sound;
     }
 
+    ~Bell () {
+        stop ();
+    }
+
+    private static Gtk.MediaFile take_media_file (GLib.File file) {
+        if (idle == null) {
+            idle = new GenericArray<Gtk.MediaFile> ();
+        }
+
+        for (var i = 0; i < idle.length; i++) {
+            if (idle[i].file.equal (file)) {
+                var reused = idle[i];
+                idle.remove_index_fast (i);
+                reused.seek (0);
+                return reused;
+            }
+        }
+
+        var media = Gtk.MediaFile.for_file (file);
+        media.notify["prepared"].connect (() => {
+            if (!media.has_audio) {
+                warning ("Invalid sound");
+            }
+        });
+        return media;
+    }
+
     public void ring () {
         // Already ringing: don't restart the sound
         if (media_file != null) {
             return;
         }
 
-        media_file = Gtk.MediaFile.for_file (file);
-
+        media_file = take_media_file (file);
         media_file.set_loop (true);
-        media_file.notify["prepared"].connect (() => {
-            if (!media_file.has_audio) {
-                warning ("Invalid sound");
-            }
-        });
-
         media_file.play_now ();
     }
 
@@ -488,7 +512,7 @@ public class Bell : Object {
         }
 
         media_file.set_playing (false);
-        media_file.clear ();
+        idle.add (media_file);
         media_file = null;
     }
 }

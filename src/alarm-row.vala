@@ -36,6 +36,10 @@ private class Row : Gtk.ListBoxRow {
     private unowned Gtk.Label repeats;
     [GtkChild]
     private unowned Gtk.Revealer repeats_reveal;
+    [GtkChild]
+    private unowned Gtk.Box ringing_box;
+    [GtkChild]
+    private unowned Gtk.Button snooze_button;
 
     [GtkChild]
     private unowned BindingGroup alarm_binds;
@@ -70,7 +74,25 @@ private class Row : Gtk.ListBoxRow {
         alarm.notify["time"].connect (update);
         alarm.notify["ring_time"].connect (update);
 
+        // Also covers rows created, or first shown, while already ringing
+        map.connect (() => {
+            if (alarm.state == Item.State.RINGING) {
+                scroll_into_view ();
+            }
+        });
+
         update ();
+    }
+
+    // Scrolls to the row without moving the keyboard focus
+    public void scroll_into_view () {
+        // Wait for the row to be laid out with its buttons
+        GLib.Timeout.add_once (250, () => {
+            var viewport = get_ancestor (typeof (Gtk.Viewport)) as Gtk.Viewport;
+            if (viewport != null && get_mapped ()) {
+                viewport.scroll_to (this, null);
+            }
+        });
     }
 
     private void update () {
@@ -81,6 +103,16 @@ private class Row : Gtk.ListBoxRow {
         }
 
         time.label = alarm.time_label;
+
+        var ringing = alarm.state == Item.State.RINGING;
+        if (ringing) {
+            add_css_class ("ringing");
+        } else {
+            remove_css_class ("ringing");
+        }
+        ringing_box.visible = ringing;
+        snooze_button.visible = alarm.snoozes_left > 0;
+        snooze_button.label = _("+5 min (%d left)").printf (alarm.snoozes_left);
 
         var label = alarm.name;
 
@@ -115,6 +147,16 @@ private class Row : Gtk.ListBoxRow {
         }
 
         title.label = (string) label;
+    }
+
+    [GtkCallback]
+    private void stop () {
+        alarm.stop ();
+    }
+
+    [GtkCallback]
+    private void snooze () {
+        alarm.snooze ();
     }
 
     [GtkCallback]

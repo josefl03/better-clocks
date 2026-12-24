@@ -25,7 +25,6 @@ clocks_vala_sources = files(
   'alarm-day-picker-row.vala',
   'alarm-face.vala',
   'alarm-item.vala',
-  'alarm-ringing-panel.vala',
   'alarm-row.vala',
   'alarm-setup-dialog.vala',
   'alarm-sound-model.vala',

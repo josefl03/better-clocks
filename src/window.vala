@@ -41,8 +41,6 @@ public class Window : Adw.ApplicationWindow {
     [GtkChild]
     private unowned Adw.NavigationPage world_subpage;
     [GtkChild]
-    private unowned Adw.NavigationPage alarm_subpage;
-    [GtkChild]
     private unowned Adw.ViewStack stack;
     [GtkChild]
     private unowned World.Face world;
@@ -50,8 +48,6 @@ public class Window : Adw.ApplicationWindow {
     private unowned Alarm.Face alarm;
     [GtkChild]
     private unowned World.Standalone world_standalone;
-    [GtkChild]
-    private unowned Alarm.RingingPanel alarm_ringing_panel;
     [GtkChild]
     private unowned Timer.Face timer;
 
@@ -106,11 +102,9 @@ public class Window : Adw.ApplicationWindow {
             Utils.WallClock.get_default ().seconds_precision = false;
         });
 
-        alarm.ring.connect ((w, a) => {
+        alarm.ring.connect (() => {
             close_standalone ();
-            stack.visible_child = w;
-            alarm_ringing_panel.alarm = a;
-            navigation_view.push (alarm_subpage);
+            stack.visible_child = alarm;
         });
 
         // Immediately check if we need to notify the user about alarms
@@ -302,20 +296,11 @@ public class Window : Adw.ApplicationWindow {
 
     [GtkCallback]
     private void visible_page_changed () {
-        if (navigation_view.visible_page == alarm_subpage) {
-            title = _("Alarm");
-        } else if (navigation_view.visible_page == world_subpage) {
+        if (navigation_view.visible_page == world_subpage) {
             title = world_standalone.title;
         } else {
             title = _("Clocks");
         }
-
-        deletable = (navigation_view.visible_page != alarm_subpage);
-    }
-
-    [GtkCallback]
-    private void alarm_dismissed () {
-        navigation_view.pop ();
     }
 
     private void close_standalone () {
