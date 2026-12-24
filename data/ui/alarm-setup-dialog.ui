@@ -154,18 +154,6 @@
                                 </child>
                               </object>
                             </child>
-                            <child>
-                              <object class="AdwComboRow" id="ring_duration">
-                                <property name="activatable">False</property>
-                                <property name="title" translatable="yes">Ring Duration</property>
-                              </object>
-                            </child>
-                            <child>
-                              <object class="AdwComboRow" id="snooze_duration">
-                                <property name="activatable">False</property>
-                                <property name="title" translatable="yes">Snooze Duration</property>
-                              </object>
-                            </child>
                           </object>
                         </child>
                         <child>

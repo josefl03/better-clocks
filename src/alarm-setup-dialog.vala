@@ -24,54 +24,6 @@ namespace Alarm {
 // Response used for the "Delete Alarm" button in the edit dialogue
 const int DELETE_ALARM = 2;
 
-private class Duration : Object {
-    public int minutes { get; set ; default = 0; }
-    public string label { get; set; }
-
-    public Duration (int minutes, string label) {
-        this.minutes = minutes;
-        this.label = label;
-    }
-}
-
-private class DurationModel : ListModel, Object {
-    Duration store[6];
-
-    construct {
-        store[0] = new Duration (1, _("1 minute"));
-        store[1] = new Duration (5, _("5 minutes"));
-        store[2] = new Duration (10, _("10 minutes"));
-        store[3] = new Duration (15, _("15 minutes"));
-        store[4] = new Duration (20, _("20 minutes"));
-        store[5] = new Duration (30, _("30 minutes"));
-    }
-
-    public Type get_item_type () {
-        return typeof (Duration);
-    }
-
-    public uint get_n_items () {
-        return 6;
-    }
-
-    public Object? get_item (uint n) {
-        if (n > 5) {
-            return null;
-        }
-        return store[n];
-    }
-
-    public int find_by_duration (int minutes) {
-        for (var i = 0; i < get_n_items (); i++) {
-            var d = (Duration) get_item (i);
-            if (d.minutes == minutes) {
-                return i;
-            }
-        }
-        return -1;
-    }
-}
-
 [GtkTemplate (ui = "/org/gnome/clocks/ui/alarm-setup-dialog.ui")]
 private class SetupDialog : Adw.Dialog {
     public enum Response {
@@ -92,10 +44,6 @@ private class SetupDialog : Adw.Dialog {
     private unowned Adw.EntryRow name_entry;
     [GtkChild]
     private unowned Adw.ActionRow sound_row;
-    [GtkChild]
-    private unowned Adw.ComboRow snooze_duration;
-    [GtkChild]
-    private unowned Adw.ComboRow ring_duration;
     private AmPmToggleButton am_pm_button;
     [GtkChild]
     private unowned DayPickerRow repeats;
@@ -110,11 +58,9 @@ private class SetupDialog : Adw.Dialog {
     [GtkChild]
     private unowned SoundChooser sound_chooser;
     private List<Item> other_alarms;
-    private DurationModel duration_model;
 
     static construct {
         typeof (DayPickerRow).ensure ();
-        typeof (Duration).ensure ();
         typeof (SoundChooser).ensure ();
         typeof (SoundModel).ensure ();
     }
@@ -142,19 +88,6 @@ private class SetupDialog : Adw.Dialog {
             }
         }
 
-        duration_model = new DurationModel ();
-
-        var expression = new Gtk.CClosureExpression (typeof (string),
-                                                     null, {},
-                                                     (Callback) duration_label,
-                                                     null, null);
-
-        snooze_duration.set_expression (expression);
-        snooze_duration.set_model (duration_model);
-
-        ring_duration.set_expression (expression);
-        ring_duration.set_model (duration_model);
-
         // Force LTR since we do not want to reverse [hh] : [mm]
         time_box.set_direction (Gtk.TextDirection.LTR);
 
@@ -180,18 +113,12 @@ private class SetupDialog : Adw.Dialog {
         set_from_alarm (alarm);
     }
 
-    private static string duration_label (Duration item) {
-        return item.label;
-    }
-
     // Sets up the dialog to show the values of alarm.
     public void set_from_alarm (Item? alarm) {
         string? name;
         bool active;
         int hour;
         int minute;
-        int snooze_minutes;
-        int ring_minutes;
         File sound_file;
         unowned Utils.Weekdays? days;
 
@@ -203,8 +130,6 @@ private class SetupDialog : Adw.Dialog {
             minute = wc.date_time.get_minute ();
             days = null;
             active = true;
-            ring_minutes = 5;
-            snooze_minutes = 10;
             sound_file = SoundModel.build_default_file ();
         } else {
             name = ((Item) alarm).name;
@@ -212,8 +137,6 @@ private class SetupDialog : Adw.Dialog {
             minute = ((Item) alarm).time.minute;
             days = ((Item) alarm).days;
             active = ((Item) alarm).active;
-            ring_minutes = ((Item) alarm).ring_minutes;
-            snooze_minutes = ((Item) alarm).snooze_minutes;
             sound_file = ((Item) alarm).sound_file;
         }
 
@@ -230,8 +153,6 @@ private class SetupDialog : Adw.Dialog {
                 hour = 12;
             }
         }
-        ring_duration.set_selected (duration_model.find_by_duration (ring_minutes));
-        snooze_duration.set_selected (duration_model.find_by_duration (snooze_minutes));
 
         h_spinbutton.set_value (hour);
         m_spinbutton.set_value (minute);
@@ -269,8 +190,6 @@ private class SetupDialog : Adw.Dialog {
         var name = name_entry.get_text ();
         var hour = h_spinbutton.get_value_as_int ();
         var minute = m_spinbutton.get_value_as_int ();
-        var snooze_item = (Duration) duration_model.get_item (snooze_duration.get_selected ());
-        var ring_item = (Duration) duration_model.get_item (ring_duration.get_selected ());
 
         if (format == Utils.WallClock.Format.TWELVE) {
             var choice = am_pm_button.choice;
@@ -290,8 +209,6 @@ private class SetupDialog : Adw.Dialog {
         alarm.name = name;
         alarm.time = time;
         alarm.days = days;
-        alarm.snooze_minutes = snooze_item.minutes;
-        alarm.ring_minutes = ring_item.minutes;
         alarm.sound_file = (sound != null && sound.file != null) ? sound.file : SoundModel.build_default_file ();
 
         // Force update of ring_time before notifying the changes

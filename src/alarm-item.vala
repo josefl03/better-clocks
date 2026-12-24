@@ -50,24 +50,24 @@ private class Item : Object, ContentItem {
         MISSED
     }
 
+    public const int SNOOZE_MINUTES = 5;
+    private const int MAX_SNOOZES = 3;
+    // How late an alarm may still ring when it is loaded
+    private const int LOAD_GRACE_MINUTES = 5;
+
     public string id { get; construct; }
 
-    public int snooze_minutes { get; set; default = 10; }
+    private int snooze_count = 0;
 
-    public int ring_minutes { get; set; default = 5; }
+    public int snoozes_left {
+        get {
+            return MAX_SNOOZES - snooze_count;
+        }
+    }
 
     public File sound_file { get; set; default = SoundModel.build_default_file (); }
 
-    public string? name {
-        get {
-            return _name;
-        }
-
-        set {
-            _name = (string) value;
-            setup_bell ();
-        }
-    }
+    public string? name { get; set; }
 
     public AlarmTime time { get; set; }
     private GLib.DateTime? _ring_time;
@@ -120,7 +120,7 @@ private class Item : Object, ContentItem {
             _state = value;
 
             if (prev_state == State.RINGING) {
-                bell.stop ();
+                silence_ringing ();
             }
 
             if (_state == State.RINGING) {
@@ -170,6 +170,8 @@ private class Item : Object, ContentItem {
                 return;
             }
 
+            snooze_count = 0;
+
             if (value) {
                 ring_time = next_ring_time ();
             } else {
@@ -180,9 +182,13 @@ private class Item : Object, ContentItem {
         }
     }
 
-    private string _name;
-    private Utils.Bell bell;
-    private GLib.Notification notification;
+    private Utils.Bell? bell;
+
+    private string notification_id {
+        owned get {
+            return "alarm-".concat (id);
+        }
+    }
 
     construct {
         if (id == null) {
@@ -194,23 +200,20 @@ private class Item : Object, ContentItem {
         Object (id: id);
     }
 
-    private void setup_bell () {
-        bell = new Utils.Bell (sound_file);
-        notification = new GLib.Notification (_("Alarm"));
-        notification.set_body (name);
-        notification.set_priority (HIGH);
-        notification.add_button (_("Stop"), "app.stop-alarm::".concat (id));
-        notification.add_button (_("Snooze"), "app.snooze-alarm::".concat (id));
+    private static GLib.DateTime get_now () {
+        // WallClock.date_time only advances once a minute, too coarse here
+        return new GLib.DateTime.now (Utils.WallClock.get_default ().timezone);
     }
 
     public void reset () {
+        snooze_count = 0;
         ring_time = next_ring_time ();
         state = State.READY;
     }
 
     private GLib.DateTime next_ring_time () {
         var wallclock = Utils.WallClock.get_default ();
-        var now = wallclock.date_time;
+        var now = get_now ();
         var dt = new GLib.DateTime (wallclock.timezone,
                                     now.get_year (),
                                     now.get_month (),
@@ -236,18 +239,52 @@ private class Item : Object, ContentItem {
         return dt;
     }
 
+    // Sound and notification are built here so they use the current
+    // sound file, name and number of snoozes left
     private void ring () {
+        var notification = new GLib.Notification (_("Alarm"));
+        notification.set_body (name);
+        notification.set_priority (URGENT);
+        notification.add_button (_("Stop"), "app.stop-alarm::".concat (id));
+        if (snoozes_left > 0) {
+            notification.add_button (_("Snooze"), "app.snooze-alarm::".concat (id));
+        }
+
         var app = (Clocks.Application) GLib.Application.get_default ();
-        app.send_notification ("alarm-clock-elapsed", notification);
+        app.send_notification (notification_id, notification);
+
+        bell = new Utils.Bell (sound_file);
         bell.ring ();
     }
 
+    private void silence_ringing () {
+        bell.stop ();
+        GLib.Application.get_default ().withdraw_notification (notification_id);
+    }
+
+    // Stop ringing without rescheduling, for alarms being removed
+    public void silence () {
+        state = State.READY;
+    }
+
     public void snooze () {
-        ring_time = ring_time.add_minutes (snooze_minutes);
+        if (state != State.RINGING || snoozes_left <= 0) {
+            return;
+        }
+
+        snooze_count++;
+        ring_time = get_now ().add_minutes (SNOOZE_MINUTES);
         state = State.SNOOZING;
     }
 
     public void stop (bool missed = false) {
+        // Stale notification buttons must not touch an alarm that isn't ringing
+        if (!missed && state != State.RINGING) {
+            return;
+        }
+
+        snooze_count = 0;
+
         // Disable the alarm if it doesn't have repeat days
         if (days == null || ((Utils.Weekdays) days).empty) {
             ring_time = null;
@@ -275,28 +312,12 @@ private class Item : Object, ContentItem {
         return false;
     }
 
-    // Update the state and ringing time. Ring or stop
-    // depending on the current time.
-    // Returns true if the state changed, false otherwise.
-    public bool tick () {
-        if (!active) {
-            return false;
-        }
-
-        State last_state = state;
-
-        var wallclock = Utils.WallClock.get_default ();
-        var now = wallclock.date_time;
-
-        var ring_end_time = ring_time.add_minutes (ring_minutes);
-
-        if (now.compare (ring_end_time) > 0) {
-            stop (true);
-        } else if ((state != State.RINGING) && now.compare (ring_time) > 0) {
+    // Start ringing when due, however late. Time never stops a ringing
+    // alarm, only the user does.
+    public void tick () {
+        if (active && state != State.RINGING && get_now ().compare (ring_time) >= 0) {
             state = State.RINGING;
         }
-
-        return state != last_state;
     }
 
     public void serialize (GLib.VariantBuilder builder) {
@@ -308,8 +329,8 @@ private class Item : Object, ContentItem {
         if (ring_time != null)
             builder.add ("{sv}", "ring_time", new GLib.Variant.string (((!) ring_time).format_iso8601 ()));
         builder.add ("{sv}", "days", ((Utils.Weekdays) days).serialize ());
-        builder.add ("{sv}", "snooze_minutes", new GLib.Variant.int32 (snooze_minutes));
-        builder.add ("{sv}", "ring_minutes", new GLib.Variant.int32 (ring_minutes));
+        if (snooze_count > 0)
+            builder.add ("{sv}", "snooze_count", new GLib.Variant.int32 (snooze_count));
         builder.add ("{sv}", "sound_uri", new GLib.Variant.take_string (sound_file.get_uri ()));
         builder.close ();
     }
@@ -323,8 +344,7 @@ private class Item : Object, ContentItem {
         int hour = -1;
         int minute = -1;
         GLib.DateTime? ring_time = null;
-        int snooze_minutes = 10;
-        int ring_minutes = 5;
+        int snooze_count = 0;
         File? sound_file = null;
         Utils.Weekdays? days = null;
 
@@ -344,10 +364,8 @@ private class Item : Object, ContentItem {
                 ring_time = new GLib.DateTime.from_iso8601 ((string) val, null);
             } else if (key == "days") {
                 days = Utils.Weekdays.deserialize (val);
-            } else if (key == "snooze_minutes") {
-                snooze_minutes = (int32) val;
-            } else if (key == "ring_minutes") {
-                ring_minutes = (int32) val;
+            } else if (key == "snooze_count") {
+                snooze_count = (int32) val;
             } else if (key == "sound_uri") {
                 sound_file = File.new_for_uri ((string) val);
             }
@@ -357,18 +375,26 @@ private class Item : Object, ContentItem {
             Item alarm = new Item (id);
             alarm.name = name;
             alarm.time = { hour, minute };
+            alarm.days = days ?? new Utils.Weekdays ();
             // Keep compatibility with older versions
             if (active && ring_time == null) {
                 alarm.active = true;
             } else {
                 alarm.ring_time = ring_time;
             }
-            alarm.days = days;
-            alarm.ring_minutes = ring_minutes;
-            alarm.snooze_minutes = snooze_minutes;
             // Prior to 50 alarms only had one sound. If there is no
             // sound stored, fall back to it.
             alarm.sound_file = sound_file ?? SoundModel.build_fallback_file ();
+
+            if (alarm.ring_time != null) {
+                alarm.snooze_count = snooze_count.clamp (0, MAX_SNOOZES);
+                var late = get_now ().difference ((!) alarm.ring_time);
+                if (late > LOAD_GRACE_MINUTES * GLib.TimeSpan.MINUTE) {
+                    alarm.stop (true);
+                } else if (late < 0 && alarm.snooze_count > 0) {
+                    alarm.state = State.SNOOZING;
+                }
+            }
             return alarm;
         } else {
             warning ("Invalid alarm %s", name != null ? (string) name : "[unnamed]");

@@ -40,6 +40,7 @@ public class Face : Adw.Bin, Clocks.Clock {
     private unowned Gtk.Stack stack;
     private Adw.Toast? ring_time_toast;
     private Alarm.Item? ring_time_toast_alarm;
+    private uint snooze_poll = 0;
 
     construct {
         alarms = new ContentStore ();
@@ -81,14 +82,7 @@ public class Face : Adw.Bin, Clocks.Clock {
                 save ();
             });
 
-            row.remove_alarm.connect (() => {
-                alarms.remove ((Item) item);
-                if (ring_time_toast != null && item == ring_time_toast_alarm) {
-                    ring_time_toast_alarm = null;
-                    ring_time_toast.dismiss ();
-                }
-                save ();
-            });
+            row.remove_alarm.connect (() => remove_alarm ((Item) item));
 
             return row;
         });
@@ -108,30 +102,89 @@ public class Face : Adw.Bin, Clocks.Clock {
         reset_view ();
 
         // Start ticking...
-        Utils.WallClock.get_default ().tick.connect (() => {
-            alarms.foreach ((i) => {
-                var a = (Item)i;
-                if (a.tick ()) {
-                    if (a.state == Item.State.RINGING) {
-                        ring (a);
-                    }
-                }
-            });
-        });
+        Utils.WallClock.get_default ().tick.connect (tick);
     }
 
     internal signal void ring (Item item);
+
+    private void tick () {
+        alarms.foreach ((i) => ((Item) i).tick ());
+    }
+
+    private bool any_snoozing () {
+        return alarms.find ((a) => ((Item) a).state == Item.State.SNOOZING) != null;
+    }
+
+    // WallClock only ticks once a minute, so poll every second while
+    // some alarm is snoozed
+    private void update_snooze_poll () {
+        if (snooze_poll != 0 || !any_snoozing ()) {
+            return;
+        }
+
+        snooze_poll = GLib.Timeout.add (1000, () => {
+            tick ();
+
+            if (any_snoozing ()) {
+                return GLib.Source.CONTINUE;
+            }
+
+            snooze_poll = 0;
+            return GLib.Source.REMOVE;
+        });
+    }
+
+    private void start_ringing (Item item) {
+        ring (item);
+
+        // Space or Enter must not hit a button or switch that happened to
+        // have the focus, or got it back when switching to this page
+        var window = (Gtk.Window) get_root ();
+        var focus = window.get_focus ();
+        if (focus != null && !(focus is Row) && ((!) focus).is_ancestor (this)) {
+            window.set_focus (null);
+        }
+
+        for (var i = 0; listbox.get_row_at_index (i) != null; i++) {
+            var row = (Row) listbox.get_row_at_index (i);
+            if (row.alarm == item) {
+                row.scroll_into_view ();
+            }
+        }
+    }
 
     private void connect_item (Item item) {
         item.notify["time"].connect (() => {
             sorted_alarms.sorter.changed (DIFFERENT);
         });
+        item.notify["state"].connect (() => {
+            if (item.state == Item.State.RINGING) {
+                start_ringing (item);
+            }
+            update_snooze_poll ();
+        });
+    }
+
+    private void remove_alarm (Item item) {
+        item.silence ();
+        alarms.remove (item);
+        if (ring_time_toast != null && item == ring_time_toast_alarm) {
+            ring_time_toast_alarm = null;
+            ring_time_toast.dismiss ();
+        }
+        save ();
     }
 
     private void load () {
         alarms.deserialize (settings.get_value ("alarms"), Item.deserialize);
 
         alarms.foreach (item => connect_item ((Item) item));
+        update_snooze_poll ();
+
+        // Don't report the same missed alarm again on the next start
+        if (alarms.find ((a) => ((Item) a).state == Item.State.MISSED) != null) {
+            save ();
+        }
     }
 
     private void save () {
@@ -187,8 +240,7 @@ public class Face : Adw.Bin, Clocks.Clock {
                 alarm.active = true;
                 save ();
             } else if (response == DELETE_ALARM) {
-                alarms.remove (alarm);
-                save ();
+                remove_alarm (alarm);
             }
             dialog.close ();
         });

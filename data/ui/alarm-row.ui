@@ -5,52 +5,82 @@
     <property name="selectable">False</property>
     <child>
       <object class="GtkBox">
-        <property name="valign">center</property>
+        <property name="orientation">vertical</property>
+        <property name="spacing">12</property>
         <property name="margin_start">12</property>
         <property name="margin_end">12</property>
         <property name="margin_top">12</property>
         <property name="margin_bottom">12</property>
-        <property name="hexpand">True</property>
         <child>
           <object class="GtkBox">
-            <property name="orientation">vertical</property>
+            <property name="valign">center</property>
+            <property name="hexpand">True</property>
             <child>
-              <object class="GtkRevealer" id="title_reveal">
-                <property name="transition_type">slide-up</property>
+              <object class="GtkBox">
+                <property name="orientation">vertical</property>
                 <child>
-                  <object class="GtkLabel" id="title">
+                  <object class="GtkRevealer" id="title_reveal">
+                    <property name="transition_type">slide-up</property>
+                    <child>
+                      <object class="GtkLabel" id="title">
+                        <property name="hexpand">True</property>
+                        <property name="label">Name</property>
+                        <property name="ellipsize">end</property>
+                        <property name="xalign">0</property>
+                        <style>
+                          <class name="heading"/>
+                        </style>
+                      </object>
+                    </child>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkLabel" id="time">
                     <property name="hexpand">True</property>
-                    <property name="label">Name</property>
-                    <property name="ellipsize">end</property>
                     <property name="xalign">0</property>
                     <style>
-                      <class name="heading"/>
+                      <class name="alarm-time"/>
+                      <class name="numeric"/>
                     </style>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkRevealer" id="repeats_reveal">
+                    <child>
+                      <object class="GtkLabel" id="repeats">
+                        <property name="tooltip_text" translatable="yes">Repeats</property>
+                        <property name="hexpand">True</property>
+                        <property name="ellipsize">end</property>
+                        <property name="xalign">0</property>
+                        <style>
+                          <class name="dimmed"/>
+                          <class name="caption"/>
+                        </style>
+                      </object>
+                    </child>
                   </object>
                 </child>
               </object>
             </child>
             <child>
-              <object class="GtkLabel" id="time">
-                <property name="hexpand">True</property>
-                <property name="xalign">0</property>
-                <style>
-                  <class name="alarm-time"/>
-                  <class name="numeric"/>
-                </style>
-              </object>
-            </child>
-            <child>
-              <object class="GtkRevealer" id="repeats_reveal">
+              <object class="GtkBox">
+                <property name="spacing">12</property>
                 <child>
-                  <object class="GtkLabel" id="repeats">
-                    <property name="tooltip_text" translatable="yes">Repeats</property>
-                    <property name="hexpand">True</property>
-                    <property name="ellipsize">end</property>
-                    <property name="xalign">0</property>
+                  <object class="GtkSwitch" id="toggle">
+                    <property name="valign">center</property>
+                    <property name="tooltip_text" translatable="yes">Enable Alarm</property>
+                  </object>
+                </child>
+                <child>
+                  <object class="GtkButton">
+                    <property name="tooltip_text" translatable="yes">Delete</property>
+                    <property name="halign">center</property>
+                    <property name="valign">center</property>
+                    <property name="icon_name">edit-delete-symbolic</property>
+                    <signal name="clicked" handler="delete" swapped="no"/>
                     <style>
-                      <class name="dimmed"/>
-                      <class name="caption"/>
+                      <class name="circular"/>
+                      <class name="flat"/>
                     </style>
                   </object>
                 </child>
@@ -59,24 +89,29 @@
           </object>
         </child>
         <child>
-          <object class="GtkBox">
+          <object class="GtkBox" id="ringing_box">
+            <property name="visible">False</property>
+            <property name="halign">center</property>
             <property name="spacing">12</property>
             <child>
-              <object class="GtkSwitch" id="toggle">
-                <property name="valign">center</property>
-                <property name="tooltip_text" translatable="yes">Enable Alarm</property>
+              <object class="GtkButton">
+                <property name="label" translatable="yes">Stop</property>
+                <property name="tooltip_text" translatable="yes">Stop Alarm</property>
+                <property name="can-shrink">True</property>
+                <signal name="clicked" handler="stop" swapped="no"/>
+                <style>
+                  <class name="pill"/>
+                  <class name="suggested-action"/>
+                </style>
               </object>
             </child>
             <child>
-              <object class="GtkButton">
-                <property name="tooltip_text" translatable="yes">Delete</property>
-                <property name="halign">center</property>
-                <property name="valign">center</property>
-                <property name="icon_name">edit-delete-symbolic</property>
-                <signal name="clicked" handler="delete" swapped="no"/>
+              <object class="GtkButton" id="snooze_button">
+                <property name="tooltip_text" translatable="yes">Snooze for 5 minutes</property>
+                <property name="can-shrink">True</property>
+                <signal name="clicked" handler="snooze" swapped="no"/>
                 <style>
-                  <class name="circular"/>
-                  <class name="flat"/>
+                  <class name="pill"/>
                 </style>
               </object>
             </child>
